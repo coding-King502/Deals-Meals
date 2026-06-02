@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deals & Meals - Menu</title>
+<style>
+body{font-family:Arial,sans-serif;background:#111;margin:0;padding:0;color:#fff}
+nav{background:#000;padding:15px 20px;border-bottom:2px solid #ffd700;display:flex;flex-direction:column;align-items:center;gap:15px}
+.logo{width:180px;height:auto}
+.nav-links{display:flex;gap:25px}
+.nav-links a{text-decoration:none;color:#fff;font-size:15px;font-weight:bold}
+.nav-links a:hover{color:#ffd700}
+.container{width:95%;max-width:1000px;margin:20px auto;display:flex;gap:20px;flex-wrap:wrap}
+.menu-side{flex:2;min-width:300px}
+.cart-side{flex:1;min-width:250px;background:#000;padding:15px;border:2px dashed #ffd700;height:fit-content}
+.menu-title{text-align:center;margin-bottom:20px;color:#ffd700}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.section-title{grid-column:span 2;border-bottom:2px solid #ffd700;padding-bottom:3px;margin:15px 0 5px;font-size:20px;color:#ffd700}
+.food-item{background:#000;padding:12px;border:1px solid #ffd700;display:flex;flex-direction:column;justify-content:space-between}
+.food-item h3{margin:5px 0;font-size:16px;color:#ffd700}
+.food-item p{margin:0 0 10px;color:#ccc;font-size:13px}
+.food-img{width:100%;height:130px;object-fit:cover;background:#222;border:1px solid #ffd700}
+.fry-btn{background:#ffd700;color:#000;border:none;padding:6px 12px;cursor:pointer;font-weight:bold;font-size:12px;width:100%;margin-top:auto}
+.fry-btn:hover{background:#fff}
+.spinner-box{grid-column:span 2;background:#000;padding:20px;border:1px solid #ffd700;display:flex;flex-wrap:wrap;gap:20px;justify-content:center}
+.spinner-left{flex:1;min-width:200px;text-align:center}
+.spinner-right{flex:1;min-width:220px;background:linear-gradient(180deg,#151515,#090909);padding:18px;border:2px solid #ffd700;text-align:left;font-size:15px}
+.spinner-right h4{font-size:20px;margin:0 0 12px;text-align:center;color:#ffd700}
+.odds-table{background:#000;border:1px solid #ffd700;padding:10px;border-radius:10px}
+#odds-tbl{width:100%;border-collapse:separate;border-spacing:0 7px;color:#fff;font-size:15px}
+#odds-tbl td{padding:8px 6px}
+#odds-tbl tr{background:#101010}
+#odds-tbl tr td:last-child{font-weight:bold;color:#ffd700;text-align:right}
+#lucky-note{font-size:12px;color:#7dff8a;margin-top:10px;text-align:center;min-height:16px;animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:.7}50%{opacity:1}}
+.wheel-container{width:100px;height:100px;border:6px dashed #ffd700;border-radius:50%;margin:15px auto;display:flex;align-items:center;justify-content:center;font-weight:bold;background:#000;color:#ffd700}
+.spinning{animation:crazy-spin .15s linear infinite}
+@keyframes crazy-spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+.spin-btn{background:#000;color:#ffd700;border:2px solid #ffd700;padding:8px 20px;font-weight:bold;cursor:pointer}
+.spin-btn:hover{background:#ffd700;color:#000}
+.cart-item{border-bottom:1px dashed #ffd700;padding:8px 0;font-size:14px}
+.code-box{margin-top:10px;padding:5px;background:#222;border:1px solid #ffd700;color:#fff;width:65%}
+table{width:100%;border-collapse:collapse;color:#fff}
+td{padding:4px 0}
+@media(max-width:600px){.menu-grid{grid-template-columns:1fr}.section-title,.spinner-box{grid-column:span 1}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo-container"><img src="logo.png" alt="Deals & Meals Logo" class="logo"></div>
+  <div class="nav-links">
+    <a href="#breakfast">Breakfast</a><a href="#lunch">Lunch (Spinner)</a><a href="#preset">Presets</a><a href="#special">Specials</a>
+  </div>
+</nav>
+<div class="container">
+  <div class="menu-side">
+    <div class="menu-title"><h1>Our Menu</h1></div>
+    <div class="menu-grid">
+      <h2 class="section-title" id="lunch">Spinner Meal (Lunch)</h2>
+      <div class="spinner-box">
+        <div class="spinner-left">
+          <h3>Discount Wheel</h3>
+          <p>spin to see if u get a discount on Anything!!</p>
+          <p style="font-size:11px;color:#aaa">Spins left today: <span id="spin-count-display">25</span></p>
+          <div class="wheel-container" id="wheel">DEALS!</div>
+          <button class="spin-btn" onclick="spinWheel()">SPIN IT</button>
+          <div style="margin-top:12px">
+            <input type="text" id="promo-code" class="code-box" placeholder="type code here...">
+            <button class="spin-btn" style="padding:4px 10px;font-size:12px" onclick="applyCode()">Apply</button>
+          </div>
+          <h4 id="spin-result" style="margin-top:10px"></h4>
+        </div>
+        <div class="spinner-right">
+          <div class="odds-table">
+            <h4>Spin Odds</h4>
+            <table id="odds-tbl">
+              <tr><td>0% Off (Locked)</td><td id="o1">22%</td></tr>
+              <tr><td>Loser (Unlock)</td><td id="o2">20%</td></tr>
+              <tr><td>Stuck (X_X)</td><td id="o3">18%</td></tr>
+              <tr><td>5% Off</td><td id="o4">15%</td></tr>
+              <tr><td>10% Off</td><td id="o5">10%</td></tr>
+              <tr><td>Free Coke</td><td id="o6">8%</td></tr>
+              <tr><td>30% Off</td><td id="o7">5%</td></tr>
+              <tr><td>50% Off</td><td id="o8">3%</td></tr>
+              <tr><td>75% Off</td><td id="o9">2%</td></tr>
+              <tr><td>100% Off</td><td id="o10">1%</td></tr>
+            </table>
+            <p id="lucky-note"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="food-item">
+        <img class="food-img" src="https://images.unsplash.com/photo-1576107232684-1279f390859f?w=600" alt="Fortune Fries">
+        <h3>Fortune Fries</h3>
+        <p>super crunchy golden fries. pick size and pack amount. (350 kcal) $3.89</p>
+        <button class="fry-btn" onclick="orderFries()">Order Fortune Fries</button>
+      </div>
+      <div class="food-item">
+        <img class="food-img" src="https://images.unsplash.com/photo-1550547660-d9450f859349?w=600" alt="Burger Bargain">
+        <h3>Burger Bargain</h3>
+        <p>our standard single burger. cheap and fills u up quick. (450 kcal) $4.49</p>
+        <button class="fry-btn" onclick="orderItem('Burger Bargain',4.49,450,'burger')">Order Burger Bargain</button>
+      </div>
+      <div class="food-item">
+        <img class="food-img" src="https://images.unsplash.com/photo-1534790566855-4cb788d389ec?w=600" alt="Quarter King">
+        <h3>Quarter King</h3>
+        <p>a giant quarter pound beef patty for big hunger. (650 kcal) $7.99</p>
+        <button class="fry-btn" onclick="orderItem('Quarter King',7.99,650,'burger')">Order Quarter King</button>
+      </div>
+
+      <h2 class="section-title" id="breakfast">Breakfast Meal</h2>
+      <div class="food-item">
+        <img class="food-img" src="https://tse3.mm.bing.net/th/id/OIP.p02-UCGzvq53e7QM0uSq-AHaHa?o=7rm=3&rs=1&pid=ImgDetMain&o=7&rm=3" alt="Bacon Beast">
+        <h3>Bacon Beast</h3>
+        <p>giant pile of crispy bacon, egg, cheese on soft bun. (600 kcal) $5.99</p>
+        <button class="fry-btn" onclick="orderItem('Bacon Beast',5.99,600,'breakfast')">Order Bacon Beast</button>
+      </div>
+      <div class="food-item">
+        <img class="food-img" src="https://images.unsplash.com/photo-1601894087104-0c18bc34dbd6?q=80&w=765&auto=format&fit=crop" alt="Breakfast Burger">
+        <h3>Breakfast Burger</h3>
+        <p>juicy beef patty topped with fluffy morning fried egg. (700 kcal) $6.29</p>
+        <button class="fry-btn" onclick="orderItem('Breakfast Burger',6.29,700,'breakfast')">Order Breakfast Burger</button>
+      </div>
+
+      <h2 class="section-title" id="preset">Preset Meals Pack</h2>
+      <div class="food-item">
+        <img class="food-img" src="https://images.unsplash.com/photo-1606755456206-b25206cde27e?w=600" alt="Rise & Fries">
+        <h3>Rise & Fries Pack</h3>
+        <p>great combo box deal that comes with drink and hot fries. (900 kcal) $8.49</p>
+        <button class="fry-btn" onclick="orderItem('Rise & Fries Pack',8.49,900,'preset')">Order Rise & Fries</button>
+      </div>
+      <div class="food-item">
+        <img class="food-img" src="https://plus.unsplash.com/premium_photo-1675283476222-6a1a01d6a0ba?w=600" alt="Bun-believable">
+        <h3>Bun-believable Pack</h3>
+        <p>amazing big bun burger serving with extra side fries loaded. (950 kcal) $9.19</p>
+        <button class="fry-btn" onclick="orderItem('Bun-believable Pack',9.19,950,'preset')">Order Bun-believable</button>
+      </div>
+      <div class="food-item">
+        <img class="food-img" src="https://images.unsplash.com/photo-1544025162-d76694265947?w=600" alt="Deluxe Dinner">
+        <h3>Deluxe Dinner Pack</h3>
+        <p>our largest complete full dinner meal combo pack setup. (1300 kcal) $14.99</p>
+        <button class="fry-btn" onclick="orderItem('Deluxe Dinner Pack',14.99,1300,'preset')">Order Deluxe Dinner</button>
+      </div>
+
+      <h2 class="section-title" id="special">Special Meals & Drinks</h2>
+      <div class="food-item">
+        <img class="food-img" src="https://images.unsplash.com/photo-1694853651800-3e9b4aa96a42?w=600" alt="Crispy Crown Chicken">
+        <h3>Crispy Crown Chicken</h3>
+        <p>big golden bucket of crispy deep fried crown chicken wings. (1200 kcal) $11.99</p>
+        <button class="fry-btn" onclick="orderItem('Crispy Crown Chicken',11.99,1200,'special-chicken')">Order Chicken Bucket</button>
+      </div>
+      <div class="food-item">
+        <img class="food-img" src="https://images.unsplash.com/photo-1618411640018-972400a01458?w=600" alt="Donut">
+        <h3>Golden Glazed Donut</h3>
+        <p>golden honey glazed gourmet dessert donut. (400 kcal) $3.99</p>
+        <button class="fry-btn" onclick="orderItem('Gilded Glaze Donut',3.99,400,'special-donut')">Order Donut</button>
+      </div>
+      <div class="food-item">
+        <img class="food-img" src="https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=600" alt="Gold-Glass Glimmer Mix">
+        <h3>Gold-Glass Glimmer Mix</h3>
+        <p>2/4 Diet Coke, 1/4 Sprite, 0.5/4 Ice, 0.5/4 Normal Coke. (150 kcal) $2.99</p>
+        <button class="fry-btn" onclick="orderItem('Gold-Glass Glimmer Mix',2.99,150,'drink')">Order Glimmer Mix</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="cart-side">
+    <h3 style="color:#ffd700;margin-top:0">Your Cart</h3>
+    <div id="cart-items">Your cart is empty.</div>
+    <p style="margin-top:15px;font-weight:bold">Subtotal: $<span id="cart-subtotal">0.00</span></p>
+    <p style="font-size:13px;color:#aaa">Combined Disc Rate: <span id="cart-disc-text">0%</span></p>
+    <p style="font-size:13px;color:#ffd700">Total Calories: <span id="cart-cal-text">0</span> kcal</p>
+    <p style="font-size:15px;color:#ffd700;font-weight:bold">Total Cost: $<span id="cart-total">0.00</span></p>
+    <button class="fry-btn" style="margin-top:10px" onclick="checkout()">Checkout</button>
+  </div>
+</div>
+
+<script>
+var currentDiscount=0,cart=[],cartSubtotal=0,totalCals=0,hasOrderedAtLeastOnce=false,isWheelLocked=false,spinsRemaining=25,isAdmin=false,isLucky=false,codeDiscount=0;
+var BASE_ODDS=[22,20,18,15,10,8,5,3,2,1];
+
+function getOdds(){
+  if(!isLucky)return BASE_ODDS.slice();
+  var o=BASE_ODDS.slice(),shift=40,badTotal=o[0]+o[1]+o[2],rem=shift;
+  for(var i=0;i<3&&rem>0;i++){var take=Math.min(o[i],Math.round(shift*(o[i]/badTotal)));o[i]-=take;rem-=take;}
+  var goodTotal=o[3]+o[4]+o[5]+o[6]+o[7]+o[8]+o[9],left=shift;
+  for(var j=3;j<10&&left>0;j++){var add=j<9?Math.round(shift*(BASE_ODDS[j]||1)/(goodTotal||7)):left;o[j]+=add;left-=add;}
+  return o;
+}
+
+function updateOddsDisplay(){
+  var ids=["o1","o2","o3","o4","o5","o6","o7","o8","o9","o10"],o=getOdds();
+  for(var i=0;i<ids.length;i++)document.getElementById(ids[i]).innerText=o[i]+"%";
+  document.getElementById("lucky-note").innerText=isLucky?"LUCKYBOI active: +40% shifted to wins!":"";
+}
+updateOddsDisplay();
+
+function applyCode(){
+  var code=document.getElementById("promo-code").value.trim().toUpperCase();
+  if(code==="ADMIN"){isAdmin=true;document.getElementById("spin-count-display").innerText="INF";alert("Admin mode on!");}
+  else if(code==="UNADMIN"){isAdmin=false;spinsRemaining=25;document.getElementById("spin-count-display").innerText="25";alert("Admin off.");}
+  else if(code==="LUCKYBOI"){isLucky=true;updateOddsDisplay();alert("Luck boosted!");}
+  else if(["TARUN123","YISONEATSDOGS","NATHANISAGOONER","IEATDOG","IEATDOGSEQUEL","KAMSI","KING","DEAL","MEAL","BIGBACK","DOUBLEDOORS","DIH","AHMEDEATS","NITHINSLEEPS","UBEREATS","MELO","WATERMELO","GIMMEYOURBUNS","DOG","ABDIHASNOABSORD","REHANUSESCHATGPT","TUFF","EATOURFRIES","TUFF","REDEMN7","OMARYPOOPY"].includes(code)){
+    codeDiscount=Math.min(0.45,codeDiscount+0.15);updateCartTotals();
+    alert("Stacked promo code active! Total: "+(codeDiscount*100)+"%");
+  }else{alert("Wrong code!");}
+}
+
+function spinWheel(){
+  var wheel=document.getElementById("wheel"),resultText=document.getElementById("spin-result");
+  if(!hasOrderedAtLeastOnce){alert("add something to cart first!");return;}
+  if(!isAdmin&&spinsRemaining--<=0){alert("no more spins left!");return;}
+  if(!isAdmin)document.getElementById("spin-count-display").innerText=spinsRemaining;
+  resultText.innerText="SPINNING...";wheel.classList.add("spinning");wheel.innerText="???";
+  setTimeout(function(){
+    wheel.classList.remove("spinning");
+    var odds=getOdds(),roll=Math.floor(Math.random()*100)+1,sum=0,outcome=-1;
+    for(var i=0;i<odds.length;i++){sum+=odds[i];if(roll<=sum){outcome=i;break;}}
+    isWheelLocked = (outcome===0 || outcome===2); currentDiscount=0;
+    var labels=["0% OFF","LOSER","X_X","5% OFF","10% OFF","FREE COKE","30% OFF","50% OFF","75% OFF","100% OFF"];
+    var rates=[0,0,0,0.05,0.10,0,0.30,0.50,0.75,1.00];
+    wheel.innerText=labels[outcome];currentDiscount=rates[outcome];
+    resultText.innerText=labels[outcome]+" loaded.";resultText.style.color=isWheelLocked?"red":"#ffd700";
+    updateCartTotals();
+  },1500);
+}
+
+function finalizeCartInsertion(label,finalItemPrice,calAmount){cart.push({name:label,price:finalItemPrice,calories:calAmount});cartSubtotal+=finalItemPrice;totalCals+=calAmount;hasOrderedAtLeastOnce=true;currentDiscount=0;renderCart();}
+
+function ask(msg, addCal, addPrice, cStr) {
+  if(confirm(msg)) { return { c: cStr, cal: addCal, pr: addPrice }; }
+  return { c: "", cal: 0, pr: 0 };
+}
+
+function orderItem(name,price,cal,type){
+  if(isWheelLocked){alert("locked from ordering!");return;}
+  var qty=parseInt(prompt("how many?"))||0; if(qty<=0)return;
+  var mods=[], res;
+  if(type==='burger'){
+    mods.push(ask("Remove onions?",0,0," (No Onion)"), ask("Add extra pickles?",0,0," (+Extra Pickles)"), ask("Add extra cheese? (+80 kcal, +$0.50)",80,0.50," (+Extra Cheese)"), ask("Make it a double patty? (+250 kcal, +$1.50)",250,1.50," (+Double Patty)"), ask("Add secret D&M burger sauce? (+90 kcal)",90,0," (+Secret Sauce)"));
+  }else if(type==='breakfast'){
+    mods.push(ask("Add an extra egg? (+70 kcal, +$0.75)",70,0.75," (+Extra Egg)"), ask("Add extra bacon? (+90 kcal, +$1.00)",90,1.00," (+Extra Bacon)"), ask("Toast the bun with butter? (+50 kcal)",50,0," (Toasted Bun)"), ask("Add a crispy hashbrown inside? (+150 kcal, +$0.99)",150,0.99," (+Hashbrown)"), ask("Add a hot coffee on the side? (+5 kcal, +$1.50)",5,1.50," (+Side Coffee)"));
+  }else if(type==='preset'){
+    mods.push(ask("Upsize the entire meal pack? (+200 kcal, +$1.50)",200,1.50," (Upsized)"), ask("Make the included drink a large Sprite? (+140 kcal)",140,0," (+Large Sprite)"), ask("Swap the standard fries for spicy fries? (+20 kcal)",20,0," (Spicy Fries)"), ask("Add an extra dipping sauce cup? (+$0.25)",0,0.25," (+Extra Dip)"), ask("Make the burgers inside have double cheese? (+160 kcal, +$1.00)",160,1.00," (+Double Cheese)"));
+  }else if(type==='special-chicken'){
+    mods.push(ask("Add side fries? (+350 kcal, +$2.00)",350,2.00," (+Side Fries)"), ask("Add D&M BBQ sauce?",0,0," (+BBQ Sauce)"), ask("Add D&M Special sauce?",0,0," (+Special Sauce)"), ask("Make it extra crispy?",0,0," (Extra Crispy)"), ask("Add a cup of melting cheddar dip? (+120 kcal, +$0.80)",120,0.80," (+Cheese Dip)"));
+  }else if(type==='special-donut'){
+    mods.push(ask("Warm up the donut?",0,0," (Warmed)"), ask("Add extra sweet honey glaze? (+60 kcal, +$0.30)",60,0.30," (+Extra Glaze)"), ask("Add colorful sprinkles on top? (+40 kcal)",40,0," (+Sprinkles)"), ask("Add a scoop of vanilla ice cream? (+180 kcal, +$1.25)",180,1.25," (+Ice Cream)"), ask("Add a drizzle of hot chocolate syrup? (+50 kcal)",50,0," (+Chocolate Drizzle)"));
+  }else if(type==='drink'){
+    mods.push(ask("Add extra crushed ice?",0,0," (+Extra Ice)"), ask("Remove ice completely?",0,0," (No Ice)"), ask("Add a fresh lemon slice? (+5 kcal, +$0.10)",5,0.10," (+Lemon Slice)"), ask("Upgrade to a giant souvenir cup? (+$1.00)",0,1.00," (Souvenir Cup)"), ask("Use a paper eco-straw?",0,0," (Eco-Straw)"));
+  }
+  var c=""; mods.forEach(m=>{c+=m.c; cal+=m.cal; price+=m.pr;});
+  finalizeCartInsertion(qty+"x "+name+c,price*qty,cal*qty);
+}
+
+function orderFries(){
+  if(isWheelLocked){alert("locked from ordering!");return;}
+  var qty=parseInt(prompt("how many fry items?"))||0; if(qty<=0)return;
+  var size=(prompt("what size? (small, normal, large, jumbo)")||"normal").toLowerCase().trim(),bPrice=3.59,cal=350;
+  if(size==="small"){bPrice=2.89;cal=230;}else if(size==="large"){bPrice=4.19;cal=510;}else if(size==="jumbo"){bPrice=4.89;cal=650;}
+  var k=parseInt(prompt("how many ketchup packets total?"))||0; if(k<0)k=0;
+  bPrice+=(k>3)?(k-3)*0.50:0; cal+=(k*15);
+  var c="";
+  var mods=[ask("Make them completely unsalted?",0,0," (No Salt)"), ask("Add spicy cajun shake seasoning? (+5 kcal)",5,0," (Cajun)"), ask("Smother fries in hot cheese sauce? (+160 kcal, +$1.20)",160,1.20," (+Cheese)"), ask("Add loaded crispy bacon bits on top? (+110 kcal, +$1.50)",110,1.50," (+Bacon)")];
+  mods.forEach(m=>{c+=m.c; cal+=m.cal; bPrice+=m.pr;});
+  finalizeCartInsertion(qty+"x "+size.toUpperCase()+" Fries ("+k+" ketchups)"+c,bPrice*qty,cal*qty);
+}
+
+function renderCart(){var cartDiv=document.getElementById("cart-items");if(cart.length===0){cartDiv.innerText="Your cart is empty.";}else{cartDiv.innerHTML="";cart.forEach(i=>cartDiv.innerHTML+="<div class='cart-item'>"+i.name+" - $"+i.price.toFixed(2)+" ("+i.calories+" cal)</div>");}updateCartTotals();}
+function updateCartTotals(){document.getElementById("cart-subtotal").innerText=cartSubtotal.toFixed(2);document.getElementById("cart-cal-text").innerText=totalCals;var fRate=(currentDiscount>0&&codeDiscount>0)?(1-((1-currentDiscount)*(1-codeDiscount))):(currentDiscount+codeDiscount);fRate=Math.min(1.00,fRate);document.getElementById("cart-disc-text").innerText=(fRate*100).toFixed(0)+"%";document.getElementById("cart-total").innerText=(cartSubtotal-(cartSubtotal*fRate)).toFixed(2);}
+function checkout(){var fRate=(currentDiscount>0&&codeDiscount>0)?(1-((1-currentDiscount)*(1-codeDiscount))):(currentDiscount+codeDiscount),total=cartSubtotal-(cartSubtotal*Math.min(1.00,fRate));if(cart.length===0){alert("cart empty!");return;}if(total>500){alert("WOAH! your order over $500! go to real store to finish up.");}else{alert("order complete! total calories: "+totalCals+" kcal. paid: $"+total.toFixed(2));cart=[];cartSubtotal=0;totalCals=0;currentDiscount=0;codeDiscount=0;isWheelLocked=false;renderCart();}}
+</script>
+</body>
+</html>
